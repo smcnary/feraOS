@@ -1,0 +1,66 @@
+// kernel/sched/sched.fera
+// Task scheduler - cooperative round-robin (v1)
+
+#include "sched.h"
+#include "console.h"
+
+// Task structure
+struct task {
+    u32 pid;
+    u32 state;
+    u64 stack_ptr;
+    u64 entry_point;
+    struct task* next;
+};
+
+// Task states
+const u32 TASK_RUNNING = 0;
+const u32 TASK_READY = 1;
+const u32 TASK_BLOCKED = 2;
+const u32 TASK_TERMINATED = 3;
+
+// Current task
+static struct task* current_task = 0;
+static struct task* task_list = 0;
+static u32 next_pid = 1;
+
+// Initialize scheduler
+export void sched_init() {
+    console_write("[SCHED] Initializing scheduler...\n");
+    
+    // Create idle task
+    current_task = 0;
+    task_list = 0;
+    
+    console_write("[SCHED] Scheduler initialized\n");
+}
+
+// Create a new task
+export u32 task_create(u64 entry_point) {
+    // TODO: Allocate task structure and stack
+    // TODO: Initialize task context
+    
+    return next_pid++;
+}
+
+// Yield CPU to next task
+export void task_yield() {
+    // TODO: Implement context switch
+}
+
+// Exit current task
+export void task_exit() {
+    if (current_task) {
+        current_task->state = TASK_TERMINATED;
+        task_yield();
+    }
+}
+
+// Get current task PID
+export u32 task_get_current_pid() {
+    if (current_task) {
+        return current_task->pid;
+    }
+    return 0;
+}
+
