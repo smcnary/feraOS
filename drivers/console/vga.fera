@@ -1,0 +1,12 @@
+// drivers/console/vga.fera
+// VGA text mode driver
+
+#include "console.h"
+
+// This is implemented in kernel/console.fera
+// This file is a placeholder for the driver module
+
+export void vga_driver_init() {
+    console_init();
+}
+

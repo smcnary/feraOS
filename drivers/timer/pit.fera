@@ -1,0 +1,43 @@
+// drivers/timer/pit.fera
+// Programmable Interval Timer (PIT) driver
+
+#include "types.h"
+
+// PIT I/O ports
+const u16 PIT_CHANNEL0 = 0x40;
+const u16 PIT_CHANNEL1 = 0x41;
+const u16 PIT_CHANNEL2 = 0x42;
+const u16 PIT_COMMAND = 0x43;
+
+// PIT frequency
+const u32 PIT_FREQUENCY = 1193182;
+
+// System ticks counter
+static u64 system_ticks = 0;
+
+// Initialize PIT
+export void pit_init(u32 frequency) {
+    u32 divisor = PIT_FREQUENCY / frequency;
+    
+    // Send command byte
+    outb(PIT_COMMAND, 0x36);
+    
+    // Send frequency divisor
+    outb(PIT_CHANNEL0, (u8)(divisor & 0xFF));
+    outb(PIT_CHANNEL0, (u8)((divisor >> 8) & 0xFF));
+}
+
+// PIT interrupt handler
+export void pit_handler() {
+    system_ticks++;
+}
+
+// Get system ticks
+export u64 pit_get_ticks() {
+    return system_ticks;
+}
+
+// I/O port operations (will be provided by architecture layer)
+extern void outb(u16 port, u8 value);
+extern u8 inb(u16 port);
+

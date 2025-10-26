@@ -1,0 +1,51 @@
+// drivers/keyboard/ps2.fera
+// PS/2 keyboard driver
+
+#include "types.h"
+
+// PS/2 I/O ports
+const u16 PS2_DATA = 0x60;
+const u16 PS2_STATUS = 0x64;
+const u16 PS2_COMMAND = 0x64;
+
+// Keyboard buffer
+static u8 key_buffer[256];
+static u32 key_buffer_head = 0;
+static u32 key_buffer_tail = 0;
+
+// Initialize PS/2 keyboard
+export void ps2_keyboard_init() {
+    // TODO: Initialize PS/2 controller
+    // TODO: Set up keyboard interrupt handler
+}
+
+// Keyboard interrupt handler
+export void ps2_keyboard_handler() {
+    u8 scancode = inb(PS2_DATA);
+    
+    // Add to buffer
+    key_buffer[key_buffer_head] = scancode;
+    key_buffer_head = (key_buffer_head + 1) % 256;
+}
+
+// Read a key from buffer
+export u8 ps2_keyboard_read() {
+    if (key_buffer_head == key_buffer_tail) {
+        return 0;  // No key available
+    }
+    
+    u8 key = key_buffer[key_buffer_tail];
+    key_buffer_tail = (key_buffer_tail + 1) % 256;
+    
+    return key;
+}
+
+// Check if key is available
+export bool ps2_keyboard_available() {
+    return key_buffer_head != key_buffer_tail;
+}
+
+// I/O port operations
+extern void outb(u16 port, u8 value);
+extern u8 inb(u16 port);
+
