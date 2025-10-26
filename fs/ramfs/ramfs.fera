@@ -1,0 +1,30 @@
+// fs/ramfs/ramfs.fera
+// RAM-based file system
+
+#include "vfs.h"
+#include "console.h"
+
+// RAMFS root node
+static struct file_node* ramfs_root = 0;
+
+// Initialize RAMFS
+export void ramfs_init() {
+    console_write("[RAMFS] Initializing RAM file system...\n");
+    
+    // TODO: Create root directory structure
+    // For now, just allocate a root node
+    
+    console_write("[RAMFS] RAM file system initialized\n");
+}
+
+// Create a file in RAMFS
+export struct file_node* ramfs_create(const char* name, u32 size) {
+    // TODO: Implement file creation
+    return 0;
+}
+
+// Delete a file from RAMFS
+export void ramfs_delete(struct file_node* node) {
+    // TODO: Implement file deletion
+}
+

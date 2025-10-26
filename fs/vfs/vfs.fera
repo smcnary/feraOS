@@ -1,0 +1,67 @@
+// fs/vfs/vfs.fera
+// Virtual File System implementation
+
+#include "vfs.h"
+#include "console.h"
+
+// File descriptor table
+static struct file_descriptor fd_table[256];
+static u32 next_fd = 3;  // 0=stdin, 1=stdout, 2=stderr
+
+// Root file system node
+static struct file_node* fs_root = 0;
+
+// Initialize VFS
+export void vfs_init() {
+    console_write("[VFS] Initializing virtual file system...\n");
+    
+    // Initialize file descriptor table
+    for (u32 i = 0; i < 256; i++) {
+        fd_table[i].fd = 0;
+        fd_table[i].node = 0;
+        fd_table[i].offset = 0;
+        fd_table[i].flags = 0;
+    }
+    
+    // Initialize RAMFS as root
+    ramfs_init();
+    
+    console_write("[VFS] Virtual file system initialized\n");
+}
+
+// Open a file
+export i32 vfs_open(const char* path) {
+    // TODO: Implement path lookup
+    return -1;
+}
+
+// Read from file
+export i32 vfs_read(u32 fd, void* buf, u32 len) {
+    if (fd >= 256 || fd_table[fd].node == 0) {
+        return -1;
+    }
+    
+    // TODO: Implement read
+    return 0;
+}
+
+// Write to file
+export i32 vfs_write(u32 fd, const void* buf, u32 len) {
+    if (fd >= 256 || fd_table[fd].node == 0) {
+        return -1;
+    }
+    
+    // TODO: Implement write
+    return 0;
+}
+
+// Close file
+export void vfs_close(u32 fd) {
+    if (fd >= 256) return;
+    
+    fd_table[fd].fd = 0;
+    fd_table[fd].node = 0;
+    fd_table[fd].offset = 0;
+    fd_table[fd].flags = 0;
+}
+
