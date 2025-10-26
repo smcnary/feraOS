@@ -1,0 +1,24 @@
+# Build artifacts
+build/
+*.o
+*.elf
+*.iso
+*.bin
+*.img
+
+# Editor files
+*.swp
+*.swo
+*~
+.DS_Store
+.vscode/
+.idea/
+
+# Fera compiler output
+*.fera.ll
+*.fera.s
+
+# Debug files
+*.map
+*.sym
+
