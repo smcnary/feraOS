@@ -1,0 +1,82 @@
+// user/shell.fera
+// Simple interactive shell for FeraOS
+
+#include "types.h"
+
+// Shell prompt
+const char* PROMPT = "> ";
+
+// Command buffer
+static char cmd_buffer[256];
+static u32 cmd_pos = 0;
+
+// Shell main
+export i32 main() {
+    write(1, "FeraOS Shell v0.1\n", 18);
+    write(1, "Type 'help' for commands\n\n", 26);
+    
+    while (1) {
+        // Print prompt
+        write(1, PROMPT, 2);
+        
+        // Read command
+        cmd_pos = 0;
+        while (1) {
+            char c;
+            read(0, &c, 1);
+            
+            if (c == '\n') {
+                cmd_buffer[cmd_pos] = 0;
+                write(1, "\n", 1);
+                break;
+            } else if (c == '\b') {
+                if (cmd_pos > 0) {
+                    cmd_pos--;
+                    write(1, "\b \b", 3);
+                }
+            } else if (cmd_pos < 255) {
+                cmd_buffer[cmd_pos++] = c;
+                write(1, &c, 1);
+            }
+        }
+        
+        // Execute command
+        if (cmd_pos > 0) {
+            execute_command(cmd_buffer);
+        }
+    }
+    
+    return 0;
+}
+
+// Execute a command
+static void execute_command(const char* cmd) {
+    if (strcmp(cmd, "help") == 0) {
+        write(1, "Available commands:\n", 20);
+        write(1, "  help   - Show this help\n", 26);
+        write(1, "  ls     - List files\n", 21);
+        write(1, "  echo   - Echo text\n", 20);
+        write(1, "  exit   - Exit shell\n", 21);
+    } else if (strcmp(cmd, "ls") == 0) {
+        write(1, "/bin /dev /proc /tmp\n", 21);
+    } else if (strncmp(cmd, "echo ", 5) == 0) {
+        write(1, cmd + 5, strlen(cmd + 5));
+        write(1, "\n", 1);
+    } else if (strcmp(cmd, "exit") == 0) {
+        write(1, "Goodbye!\n", 9);
+        exit(0);
+    } else {
+        write(1, "Unknown command: ", 17);
+        write(1, cmd, strlen(cmd));
+        write(1, "\n", 1);
+    }
+}
+
+// System call wrappers
+extern i32 write(i32 fd, const char* buf, size_t len);
+extern i32 read(i32 fd, char* buf, size_t len);
+extern void exit(i32 code);
+extern size_t strlen(const char* str);
+extern i32 strcmp(const char* s1, const char* s2);
+extern i32 strncmp(const char* s1, const char* s2, size_t n);
+
