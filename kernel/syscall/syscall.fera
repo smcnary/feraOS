@@ -1,0 +1,76 @@
+// kernel/syscall/syscall.fera
+// System call interface
+
+#include "syscall.h"
+#include "console.h"
+
+// System call numbers
+const u32 SYS_EXIT = 0;
+const u32 SYS_WRITE = 1;
+const u32 SYS_READ = 2;
+const u32 SYS_TIME = 3;
+const u32 SYS_YIELD = 4;
+const u32 SYS_FORK = 5;
+
+// System call handler
+export u64 syscall_handler(u32 syscall_num, u64 arg1, u64 arg2, u64 arg3) {
+    switch (syscall_num) {
+        case SYS_EXIT:
+            return sys_exit((u32)arg1);
+        case SYS_WRITE:
+            return sys_write((u32)arg1, (const char*)arg2, (u64)arg3);
+        case SYS_READ:
+            return sys_read((u32)arg1, (char*)arg2, (u64)arg3);
+        case SYS_TIME:
+            return sys_time();
+        case SYS_YIELD:
+            return sys_yield();
+        case SYS_FORK:
+            return sys_fork();
+        default:
+            return -1;  // Invalid syscall
+    }
+}
+
+// sys_exit - terminate process
+export u64 sys_exit(u32 code) {
+    console_write("[SYSCALL] sys_exit called\n");
+    task_exit();
+    return 0;
+}
+
+// sys_write - write to file descriptor
+export u64 sys_write(u32 fd, const char* buf, u64 len) {
+    if (fd == 1 || fd == 2) {  // stdout or stderr
+        for (u64 i = 0; i < len; i++) {
+            console_putchar(buf[i]);
+        }
+        return len;
+    }
+    return -1;
+}
+
+// sys_read - read from file descriptor
+export u64 sys_read(u32 fd, char* buf, u64 len) {
+    // TODO: Implement
+    return 0;
+}
+
+// sys_time - get system time
+export u64 sys_time() {
+    // TODO: Implement
+    return 0;
+}
+
+// sys_yield - yield CPU
+export u64 sys_yield() {
+    task_yield();
+    return 0;
+}
+
+// sys_fork - clone process (v2)
+export u64 sys_fork() {
+    // TODO: Implement in v2
+    return -1;
+}
+
