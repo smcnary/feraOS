@@ -1,0 +1,104 @@
+// kernel/mm/pmm.fera
+// Physical Memory Manager - bitmap-based page allocator
+
+#include "pmm.h"
+#include "console.h"
+
+// Physical memory bitmap
+static u32* pmm_bitmap = 0;
+static u32 pmm_bitmap_size = 0;
+static u32 total_pages = 0;
+static u32 used_pages = 0;
+
+// Page size
+const u32 PAGE_SIZE = 4096;
+
+// Set a bit in the bitmap
+static inline void bitmap_set(u32 bit) {
+    pmm_bitmap[bit / 32] |= (1 << (bit % 32));
+}
+
+// Clear a bit in the bitmap
+static inline void bitmap_clear(u32 bit) {
+    pmm_bitmap[bit / 32] &= ~(1 << (bit % 32));
+}
+
+// Test a bit in the bitmap
+static inline u32 bitmap_test(u32 bit) {
+    return pmm_bitmap[bit / 32] & (1 << (bit % 32));
+}
+
+// Initialize PMM with memory map from multiboot
+export void pmm_init(u32 mboot_info) {
+    console_write("[PMM] Initializing physical memory manager...\n");
+    
+    // TODO: Parse multiboot memory map
+    // For now, assume 32MB of RAM starting at 1MB
+    u32 mem_start = 0x100000;  // 1MB
+    u32 mem_size = 0x2000000;  // 32MB
+    
+    total_pages = mem_size / PAGE_SIZE;
+    pmm_bitmap_size = (total_pages + 31) / 32;
+    
+    // Place bitmap at start of available memory
+    pmm_bitmap = (u32*)mem_start;
+    
+    // Mark all pages as used initially
+    for (u32 i = 0; i < pmm_bitmap_size; i++) {
+        pmm_bitmap[i] = 0xFFFFFFFF;
+    }
+    
+    // Free available pages (after bitmap)
+    u32 bitmap_pages = (pmm_bitmap_size * 4 + PAGE_SIZE - 1) / PAGE_SIZE;
+    for (u32 i = bitmap_pages; i < total_pages; i++) {
+        bitmap_clear(i);
+    }
+    
+    used_pages = bitmap_pages;
+    
+    console_write("[PMM] Initialized with ");
+    // TODO: Add integer to string conversion
+    console_write(" pages\n");
+}
+
+// Allocate a physical page
+export u64 pmm_alloc_page() {
+    for (u32 i = 0; i < total_pages; i++) {
+        if (!bitmap_test(i)) {
+            bitmap_set(i);
+            used_pages++;
+            return (u64)i * PAGE_SIZE;
+        }
+    }
+    
+    // Out of memory
+    return 0;
+}
+
+// Free a physical page
+export void pmm_free_page(u64 addr) {
+    u32 page = (u32)(addr / PAGE_SIZE);
+    
+    if (page >= total_pages) {
+        return;
+    }
+    
+    if (bitmap_test(page)) {
+        bitmap_clear(page);
+        used_pages--;
+    }
+}
+
+// Get memory statistics
+export u32 pmm_get_total_pages() {
+    return total_pages;
+}
+
+export u32 pmm_get_used_pages() {
+    return used_pages;
+}
+
+export u32 pmm_get_free_pages() {
+    return total_pages - used_pages;
+}
+

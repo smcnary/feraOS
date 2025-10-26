@@ -1,0 +1,13 @@
+// kernel/mm/mm.fera
+// Memory management initialization and coordination
+
+#include "mm.h"
+#include "pmm.h"
+#include "vmm.h"
+
+// Initialize memory management subsystem
+export void mm_init(u32 mboot_info) {
+    pmm_init(mboot_info);
+    vmm_init();
+}
+

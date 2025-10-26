@@ -1,0 +1,73 @@
+// kernel/mm/vmm.fera
+// Virtual Memory Manager - paging and virtual address space management
+
+#include "vmm.h"
+#include "pmm.h"
+#include "console.h"
+
+// Page table entry flags
+const u64 PAGE_PRESENT    = 0x001;
+const u64 PAGE_WRITABLE   = 0x002;
+const u64 PAGE_USER       = 0x004;
+const u64 PAGE_WRITETHROUGH = 0x008;
+const u64 PAGE_CACHE_DISABLE = 0x010;
+const u64 PAGE_ACCESSED   = 0x020;
+const u64 PAGE_DIRTY      = 0x040;
+const u64 PAGE_SIZE_FLAG  = 0x080;
+
+// Kernel heap
+static u8* kernel_heap = 0;
+static u64 kernel_heap_size = 0;
+static u64 kernel_heap_used = 0;
+
+// Initialize VMM
+export void vmm_init() {
+    console_write("[VMM] Initializing virtual memory manager...\n");
+    
+    // TODO: Set up page tables
+    // For now, we're identity mapped by the bootloader
+    
+    console_write("[VMM] Virtual memory manager initialized\n");
+}
+
+// Map a virtual address to a physical address
+export void vmm_map(u64 vaddr, u64 paddr, u64 flags) {
+    // TODO: Implement page table mapping
+}
+
+// Unmap a virtual address
+export void vmm_unmap(u64 vaddr) {
+    // TODO: Implement page table unmapping
+}
+
+// Map kernel heap
+export u8* vmm_map_heap(u64 vaddr, u64 size) {
+    kernel_heap = (u8*)vaddr;
+    kernel_heap_size = size;
+    kernel_heap_used = 0;
+    
+    // TODO: Actually map the heap pages
+    
+    return kernel_heap;
+}
+
+// Simple bump allocator for kernel heap
+export void* kheap_alloc(u64 size) {
+    if (kernel_heap_used + size > kernel_heap_size) {
+        return 0;  // Out of heap memory
+    }
+    
+    void* ptr = (void*)(kernel_heap + kernel_heap_used);
+    kernel_heap_used += size;
+    
+    // Align to 8 bytes
+    kernel_heap_used = (kernel_heap_used + 7) & ~7;
+    
+    return ptr;
+}
+
+// Free heap memory (not implemented in simple bump allocator)
+export void kheap_free(void* ptr) {
+    // TODO: Implement proper heap allocator (buddy or slab)
+}
+
