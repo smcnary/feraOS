@@ -1,0 +1,51 @@
+// kernel/main.fera
+// Main kernel entry point for FeraOS
+
+#include "console.h"
+#include "mm.h"
+#include "sched.h"
+
+// Kernel banner
+const char* KERNEL_BANNER = 
+    "FeraOS v0.1.0\n"
+    "Copyright (c) 2025 The Fera Project\n"
+    "-----------------------------------\n";
+
+// Main kernel entry point
+export void kmain(u32 magic, u32 mboot_info) {
+    // Initialize console first for debugging output
+    console_init();
+    console_write(KERNEL_BANNER);
+    
+    // Verify multiboot magic number
+    if (magic != 0x36d76289) {
+        console_write("[PANIC] Invalid multiboot magic number!\n");
+        while (1) { asm("hlt"); }
+    }
+    
+    console_write("[INFO] Multiboot magic verified\n");
+    
+    // Initialize memory management
+    console_write("[INFO] Initializing memory manager...\n");
+    mm_init(mboot_info);
+    console_write("[INFO] Memory manager initialized\n");
+    
+    // Initialize scheduler
+    console_write("[INFO] Initializing scheduler...\n");
+    sched_init();
+    console_write("[INFO] Scheduler initialized\n");
+    
+    // Initialize file system
+    console_write("[INFO] Initializing VFS...\n");
+    vfs_init();
+    console_write("[INFO] VFS initialized\n");
+    
+    console_write("[OK] Kernel initialization complete!\n");
+    console_write("FeraOS is running. Entering idle loop...\n\n");
+    
+    // Idle loop
+    while (1) {
+        asm("hlt");
+    }
+}
+

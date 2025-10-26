@@ -1,0 +1,115 @@
+// kernel/console.fera
+// Basic VGA text mode console driver
+
+#include "console.h"
+
+// VGA text mode buffer
+static u16* vga_buffer = (u16*)0xB8000;
+static u32 cursor_x = 0;
+static u32 cursor_y = 0;
+
+// VGA colors
+const u8 VGA_COLOR_BLACK = 0;
+const u8 VGA_COLOR_WHITE = 15;
+const u8 VGA_COLOR_LIGHT_GREY = 7;
+
+// Screen dimensions
+const u32 VGA_WIDTH = 80;
+const u32 VGA_HEIGHT = 25;
+
+// Current color
+static u8 current_color = 0;
+
+// Make a VGA entry
+static inline u16 vga_entry(char c, u8 color) {
+    return (u16)c | ((u16)color << 8);
+}
+
+// Make a color byte
+static inline u8 vga_color(u8 fg, u8 bg) {
+    return fg | (bg << 4);
+}
+
+// Clear the screen
+static void console_clear() {
+    u8 color = vga_color(VGA_COLOR_LIGHT_GREY, VGA_COLOR_BLACK);
+    u16 blank = vga_entry(' ', color);
+    
+    for (u32 i = 0; i < VGA_WIDTH * VGA_HEIGHT; i++) {
+        vga_buffer[i] = blank;
+    }
+    
+    cursor_x = 0;
+    cursor_y = 0;
+}
+
+// Scroll the screen up
+static void console_scroll() {
+    u8 color = vga_color(VGA_COLOR_LIGHT_GREY, VGA_COLOR_BLACK);
+    u16 blank = vga_entry(' ', color);
+    
+    // Move all lines up
+    for (u32 i = 0; i < (VGA_HEIGHT - 1) * VGA_WIDTH; i++) {
+        vga_buffer[i] = vga_buffer[i + VGA_WIDTH];
+    }
+    
+    // Clear last line
+    for (u32 i = (VGA_HEIGHT - 1) * VGA_WIDTH; i < VGA_HEIGHT * VGA_WIDTH; i++) {
+        vga_buffer[i] = blank;
+    }
+    
+    cursor_y = VGA_HEIGHT - 1;
+}
+
+// Put a character at position
+static void console_putchar_at(char c, u8 color, u32 x, u32 y) {
+    u32 index = y * VGA_WIDTH + x;
+    vga_buffer[index] = vga_entry(c, color);
+}
+
+// Put a character
+export void console_putchar(char c) {
+    if (c == '\n') {
+        cursor_x = 0;
+        cursor_y++;
+    } else if (c == '\r') {
+        cursor_x = 0;
+    } else if (c == '\t') {
+        cursor_x = (cursor_x + 4) & ~3;
+    } else if (c == '\b') {
+        if (cursor_x > 0) cursor_x--;
+    } else {
+        console_putchar_at(c, current_color, cursor_x, cursor_y);
+        cursor_x++;
+    }
+    
+    if (cursor_x >= VGA_WIDTH) {
+        cursor_x = 0;
+        cursor_y++;
+    }
+    
+    if (cursor_y >= VGA_HEIGHT) {
+        console_scroll();
+    }
+}
+
+// Write a string
+export void console_write(const char* str) {
+    if (str == 0) return;
+    
+    for (u32 i = 0; str[i] != 0; i++) {
+        console_putchar(str[i]);
+    }
+}
+
+// Initialize console
+export void console_init() {
+    current_color = vga_color(VGA_COLOR_LIGHT_GREY, VGA_COLOR_BLACK);
+    console_clear();
+}
+
+// Set console color
+export void console_set_color(u8 fg, u8 bg) {
+    current_color = vga_color(fg, bg);
+}
+
